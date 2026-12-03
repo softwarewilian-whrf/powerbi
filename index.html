@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Dashboard profissional de análise de desempenho comercial.">
+  <title>Visão Comercial | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">VC</div>
+        <div><strong>Visão Comercial</strong><small>INTELLIGENCE</small></div>
+      </div>
+      <div class="nav-label">ANÁLISE</div>
+      <nav>
+        <a class="nav-link active" href="#overview"><span>▦</span> Visão geral</a>
+        <a class="nav-link" href="#sales"><span>↗</span> Desempenho de vendas</a>
+        <a class="nav-link" href="#maxcard"><span>▣</span> MAXCARD</a>
+        <a class="nav-link" href="#daily"><span>▤</span> Histórico diário</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-indicator"><i id="connectionDot"></i><span id="connectionText">Aguardando conexão</span></div>
+        <small>Dashboard comercial · v1.0</small>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">CENTRAL DE INTELIGÊNCIA</div>
+          <h1>Visão geral</h1>
+          <p class="subheading">Acompanhe os resultados e a evolução das metas comerciais.</p>
+        </div>
+        <div class="top-actions">
+          <span class="updated-label">Última atualização <strong id="lastUpdated">—</strong></span>
+          <button class="refresh-btn" id="refreshBtn" type="button"><span>↻</span> Atualizar</button>
+        </div>
+      </header>
+
+      <section class="toolbar">
+        <div class="filter-group">
+          <label for="monthFilter">Mês</label><select id="monthFilter"><option value="all">Todos</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="yearFilter">Ano</label><select id="yearFilter"><option value="all">Todos</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="weekFilter">Semana</label><select id="weekFilter"><option value="all">Todas</option></select>
+        </div>
+        <div class="filter-note">Os filtros atualizam todos os indicadores e gráficos.</div>
+      </section>
+
+      <section class="kpi-grid">
+        <article class="kpi-card"><div class="kpi-top"><span>VENDAS REALIZADAS</span><b class="kpi-icon blue">R$</b></div><strong class="kpi-value" id="kpiSales">—</strong><div class="kpi-foot">Total realizado no período</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>COTA PREVISTA</span><b class="kpi-icon violet">◎</b></div><strong class="kpi-value" id="kpiQuota">—</strong><div class="kpi-foot">Previsão de vendas no período</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>ATINGIMENTO</span><b class="kpi-icon green">%</b></div><strong class="kpi-value" id="kpiAchievement">—</strong><div class="kpi-foot" id="achievementNote">Realizado sobre a cota prevista</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>VENDAS MAXCARD</span><b class="kpi-icon orange">M</b></div><strong class="kpi-value" id="kpiMaxcard">—</strong><div class="kpi-foot">Volume MAXCARD no período</div></article>
+      </section>
+
+      <section class="content-grid" id="sales">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h2>Realizado x cota prevista</h2><p>Comparativo diário de desempenho</p></div><span class="panel-tag">VENDAS</span></div>
+          <div class="chart-wrap"><canvas id="salesChart"></canvas></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Composição do resultado</h2><p>Vendas e participação MAXCARD</p></div></div>
+          <div class="chart-wrap doughnut-wrap"><canvas id="mixChart"></canvas></div>
+          <div class="legend-row"><span><i class="legend-dot blue-dot"></i> Demais vendas</span><span><i class="legend-dot orange-dot"></i> MAXCARD</span></div>
+        </article>
+      </section>
+
+      <section class="content-grid lower-grid" id="maxcard">
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Indicadores MAXCARD</h2><p>Resumo do desempenho no período</p></div><span class="panel-tag orange-tag">MAXCARD</span></div>
+          <div class="metric-list">
+            <div><span>Venda MAXCARD</span><strong id="maxSales">—</strong></div>
+            <div><span>Participação média informada</span><strong id="maxPercent">—</strong></div>
+            <div><span>Cota MAXCARD</span><strong id="maxQuota">—</strong></div>
+            <div><span>Diferença MAXCARD</span><strong id="maxDifference">—</strong></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Ritmo de vendas</h2><p>Acumulado realizado ao longo do período</p></div></div>
+          <div class="chart-wrap"><canvas id="accumChart"></canvas></div>
+        </article>
+      </section>
+
+      <section class="panel table-panel" id="daily">
+        <div class="panel-heading"><div><h2>Detalhamento diário</h2><p>Registros recebidos diretamente da planilha</p></div><span class="record-count" id="recordCount">0 registros</span></div>
+        <div class="table-scroll"><table><thead><tr><th>Data</th><th>Semana</th><th>Realizado</th><th>Cota prevista</th><th>Diferença</th><th>MAXCARD</th><th>% entregue</th></tr></thead><tbody id="dailyTable"><tr><td colspan="7" class="empty-state">Configure a API para carregar os dados.</td></tr></tbody></table></div>
+      </section>
+      <footer>Visão Comercial <span>•</span> Dados sincronizados com Google Sheets</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

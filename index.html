@@ -13,7 +13,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
   <style>
-    /* Estilos complementares para o modo comparativo e deltas */
     .hidden { display: none !important; }
     .date-range-inputs { display: flex; align-items: center; gap: 0.4rem; }
     .date-range-inputs input[type="date"] {
@@ -54,7 +53,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="connection-indicator"><i id="connectionDot"></i><span id="connectionText">Aguardando conexão</span></div>
-        <small>Dashboard comercial · v1.1</small>
+        <small>Dashboard comercial · v1.2</small>
       </div>
     </aside>
 
@@ -73,52 +72,50 @@
 
       <section class="toolbar">
         <div class="filter-group">
-          <label for="compareMode">Análise</label>
+          <label for="compareMode">Comparação</label>
           <select id="compareMode">
             <option value="single">Período Único</option>
+            <option value="yoy">Mesmo Mês x Anos Diferentes</option>
             <option value="mom">Mês x Mês</option>
-            <option value="yoy">Ano x Ano</option>
-            <option value="custom">Datas (A x B)</option>
+            <option value="custom">Intervalo de Datas (A x B)</option>
           </select>
         </div>
 
-        <!-- Filtros Base (Período A) -->
-        <div class="filter-group" id="groupPeriodA">
-          <label for="monthFilter">Mês</label>
+        <div class="filter-group" id="groupMonthA">
+          <label for="monthFilter" id="monthFilterLabel">Mês</label>
           <select id="monthFilter"><option value="all">Todos</option></select>
         </div>
+
         <div class="filter-group" id="groupYearA">
-          <label for="yearFilter">Ano</label>
+          <label for="yearFilter" id="yearFilterLabel">Ano</label>
           <select id="yearFilter"><option value="all">Todos</option></select>
         </div>
 
-        <!-- Datas Personalizadas (Período A) -->
         <div class="filter-group hidden" id="groupDateA">
           <label>Período Base (A)</label>
           <div class="date-range-inputs">
-            <input type="date" id="startDateA" aria-label="Data inicial base">
+            <input type="date" id="startDateA">
             <span>até</span>
-            <input type="date" id="endDateA" aria-label="Data final base">
+            <input type="date" id="endDateA">
           </div>
         </div>
 
-        <!-- Filtros Comparativos (Período B) -->
-        <div class="filter-group hidden" id="groupPeriodB">
-          <label for="compareMonthFilter">Comparar Mês</label>
-          <select id="compareMonthFilter"><option value="all">Todos</option></select>
-        </div>
-        <div class="filter-group hidden" id="groupYearB">
-          <label for="compareYearFilter">Comparar Ano</label>
-          <select id="compareYearFilter"><option value="all">Todos</option></select>
+        <div class="filter-group hidden" id="groupMonthB">
+          <label for="compareMonthFilter">Comparar com Mês</label>
+          <select id="compareMonthFilter"><option value="all">Mês Anterior (Auto)</option></select>
         </div>
 
-        <!-- Datas Personalizadas (Período B) -->
+        <div class="filter-group hidden" id="groupYearB">
+          <label for="compareYearFilter">Comparar com Ano</label>
+          <select id="compareYearFilter"><option value="all">Ano Anterior (Auto)</option></select>
+        </div>
+
         <div class="filter-group hidden" id="groupDateB">
           <label>Comparar com (B)</label>
           <div class="date-range-inputs">
-            <input type="date" id="startDateB" aria-label="Data inicial comparada">
+            <input type="date" id="startDateB">
             <span>até</span>
-            <input type="date" id="endDateB" aria-label="Data final comparada">
+            <input type="date" id="endDateB">
           </div>
         </div>
 
@@ -127,7 +124,7 @@
           <select id="weekFilter"><option value="all">Todas</option></select>
         </div>
 
-        <div class="filter-note">Os filtros atualizam todos os indicadores e gráficos.</div>
+        <div class="filter-note" id="compareSummaryNote">Os filtros atualizam todos os indicadores e gráficos.</div>
       </section>
 
       <section class="kpi-grid">
@@ -155,7 +152,7 @@
 
       <section class="content-grid" id="sales">
         <article class="panel chart-panel">
-          <div class="panel-heading"><div><h2>Realizado x cota prevista</h2><p>Comparativo diário de desempenho</p></div><span class="panel-tag">VENDAS</span></div>
+          <div class="panel-heading"><div><h2 id="salesChartTitle">Realizado x cota prevista</h2><p id="salesChartSubtitle">Comparativo diário de desempenho</p></div><span class="panel-tag">VENDAS</span></div>
           <div class="chart-wrap"><canvas id="salesChart"></canvas></div>
         </article>
         <article class="panel">

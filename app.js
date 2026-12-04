@@ -157,8 +157,8 @@ function populateFilters() {
   fillSelect("yearFilter", yearItems, "Todos");
   fillSelect("weekFilter", weekItems, "Todas");
 
-  if ($("compareMonthFilter")) fillSelect("compareMonthFilter", monthItems, "Todos");
-  if ($("compareYearFilter")) fillSelect("compareYearFilter", yearItems, "Todos");
+  if ($("compareMonthFilter")) fillSelect("compareMonthFilter", monthItems, "Automático");
+  if ($("compareYearFilter")) fillSelect("compareYearFilter", yearItems, "Automático");
 }
 
 function fillSelect(id, items, all) {
@@ -228,12 +228,34 @@ function applyFilters() {
     state.compareRows = [];
 
     if (mode === "mom") {
-      const compMonth = $("compareMonthFilter")?.value || "all";
-      const compYear = $("compareYearFilter")?.value || y;
-      state.compareRows = filterByCriteria(state.rows, { month: compMonth, year: compYear, week: "all" });
+      let compMonth = $("compareMonthFilter")?.value || "all";
+      let compYear = $("compareYearFilter")?.value || "all";
+
+      if (compMonth === "all" && m !== "all") {
+        const curMonth = Number(m);
+        const curYear = y !== "all" ? Number(y) : null;
+        if (curMonth === 1) {
+          compMonth = "12";
+          if (compYear === "all" && curYear) compYear = String(curYear - 1);
+        } else {
+          compMonth = String(curMonth - 1);
+          if (compYear === "all") compYear = y;
+        }
+      } else if (compYear === "all") {
+        compYear = y;
+      }
+
+      if (compMonth !== "all" || compYear !== "all") {
+        state.compareRows = filterByCriteria(state.rows, { month: compMonth, year: compYear, week: "all" });
+      }
     } else if (mode === "yoy") {
-      const compYear = $("compareYearFilter")?.value || "all";
-      state.compareRows = filterByCriteria(state.rows, { month: m, year: compYear, week: "all" });
+      let compYear = $("compareYearFilter")?.value || "all";
+      if (compYear === "all" && y !== "all") {
+        compYear = String(Number(y) - 1);
+      }
+      if (compYear !== "all") {
+        state.compareRows = filterByCriteria(state.rows, { month: m, year: compYear, week: "all" });
+      }
     }
   }
 
@@ -357,6 +379,17 @@ function chart(id, type, data, options) {
   });
 }
 
+function mapByDayOfMonth(rows) {
+  const byDay = new Map();
+  rows.forEach((r) => {
+    const d = dateParts(r).day;
+    if (d >= 1 && d <= 31) {
+      byDay.set(d, (byDay.get(d) || 0) + val(r, ["Realizado"]));
+    }
+  });
+  return byDay;
+}
+
 function renderCharts(a, b, hasCompare) {
   const rowsA = [...state.filtered].sort((x, y) => {
     const dx = dateParts(x), dy = dateParts(y);
@@ -364,21 +397,18 @@ function renderCharts(a, b, hasCompare) {
   });
 
   if (hasCompare) {
-    const rowsB = [...state.compareRows].sort((x, y) => {
-      const dx = dateParts(x), dy = dateParts(y);
-      return dx.year - dy.year || dx.month - dy.month || dx.day - dy.day;
-    });
-
-    const maxLen = Math.max(rowsA.length, rowsB.length);
-    const compLabels = Array.from({ length: maxLen }, (_, i) => `Dia ${i + 1}`);
-    const salesA = compLabels.map((_, i) => (rowsA[i] ? val(rowsA[i], ["Realizado"]) : null));
-    const salesB = compLabels.map((_, i) => (rowsB[i] ? val(rowsB[i], ["Realizado"]) : null));
+    const mapA = mapByDayOfMonth(rowsA);
+    const mapB = mapByDayOfMonth(state.compareRows);
+    const maxDay = Math.max(31, ...mapA.keys(), ...mapB.keys());
+    const compLabels = Array.from({ length: maxDay }, (_, i) => `Dia ${i + 1}`);
+    const salesA = compLabels.map((_, i) => mapA.get(i + 1) ?? null);
+    const salesB = compLabels.map((_, i) => mapB.get(i + 1) ?? null);
 
     chart("salesChart", "line", {
       labels: compLabels,
       datasets: [
-        { label: "Período A (Base)", data: salesA, borderColor: "#3978ed", backgroundColor: "#3978ed20", tension: 0.3, pointRadius: 2 },
-        { label: "Período B (Comparado)", data: salesB, borderColor: "#f39a38", borderDash: [5, 5], tension: 0.3, pointRadius: 2 }
+        { label: "Período A (Base)", data: salesA, borderColor: "#3978ed", backgroundColor: "#3978ed20", tension: 0.3, pointRadius: 2, spanGaps: true },
+        { label: "Período B (Comparado)", data: salesB, borderColor: "#f39a38", borderDash: [5, 5], tension: 0.3, pointRadius: 2, spanGaps: true }
       ]
     }, { plugins: { legend: { display: true, position: "bottom", labels: { usePointStyle: true, boxWidth: 7, font: { size: 10 } } } } });
   } else {

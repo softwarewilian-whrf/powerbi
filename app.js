@@ -28,39 +28,14 @@ function num(v) {
 }
 function money(v) { return fmtMoney.format(Number.isFinite(v) ? v : 0); }
 function pct(v) { return fmtNumber.format(Number.isFinite(v) ? v : 0) + "%"; }
-function exactField(r, terms) {
-  const keys = Object.keys(r || {});
-  for (const term of terms) {
-    const t = norm(term);
-    const key = keys.find(k => norm(k) === t);
-    if (key !== undefined && String(r[key] ?? "").trim() !== "") return r[key];
-  }
-  return null;
-}
-function parseDay(v) { const n = Math.trunc(num(v)); return n >= 1 && n <= 31 ? n : 0; }
-function parseMonthValue(v) {
-  const n = Math.trunc(num(v));
-  if (n >= 1 && n <= 12) return n;
-  const t = norm(v);
-  if (!t) return 0;
-  const i = monthNames.findIndex(m => { const nm = norm(m); return t === nm || t === nm.slice(0,3) || t.startsWith(nm + " "); });
-  return i >= 0 ? i + 1 : 0;
-}
-function parseYearValue(v) {
-  let n = Math.trunc(num(v));
-  if (n >= 0 && n < 100 && String(v ?? "").trim() !== "") n += 2000;
-  return n >= 1900 && n <= 2100 ? n : 0;
-}
 function dateParts(r) {
-  let day = parseDay(exactField(r,["Dia"])), month = parseMonthValue(exactField(r,["Mês","Mes"])), year = parseYearValue(exactField(r,["Ano"]));
-  if (!day || !month || !year) {
-    const raw = find(r,["Data","Data do registro","Data venda"]);
-    if (raw) {
-      const s = String(raw).trim();
-      let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?!\d)/);
-      if (m) { day ||= +m[1]; month ||= +m[2]; year ||= (m[3].length===2 ? 2000+ +m[3] : +m[3]); }
-      else if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { year ||= +m[1]; month ||= +m[2]; day ||= +m[3]; }
-    }
+  let day = num(find(r,["Dia"])), month = num(find(r,["Mês","Mes"])), year = num(find(r,["Ano"]));
+  const raw = find(r,["Data","Data do registro","Data venda"]);
+  if ((!day || !month || !year) && raw) {
+    const s = String(raw).trim();
+    let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (m) { day ||= +m[1]; month ||= +m[2]; year ||= +m[3]; }
+    else if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) { year ||= +m[1]; month ||= +m[2]; day ||= +m[3]; }
   }
   return {day,month,year};
 }
@@ -91,15 +66,9 @@ async function loadData() {
   finally { state.busy=false; $("refreshBtn").disabled=false; }
 }
 function fillSelect(id,items,allLabel) {
-  const el=$(id); if(!el) return true;
-  const sig=JSON.stringify(items);
-  if(el.dataset.sig===sig) return true;
-  const old=el.value;
+  const el=$(id); if(!el) return; const old=el.value;
   el.innerHTML=(allLabel?`<option value="all">${allLabel}</option>`:"")+items.map(([v,l])=>`<option value="${String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}">${l}</option>`).join("");
-  el.dataset.sig=sig;
-  const kept=[...el.options].some(o=>o.value===old);
-  if(kept) el.value=old;
-  return kept;
+  if([...el.options].some(o=>o.value===old)) el.value=old;
 }
 function availableYears() { return [...new Set(state.rows.map(r=>dateParts(r).year).filter(y=>y>0))].sort((a,b)=>a-b); }
 function populateFilters() {
@@ -109,13 +78,9 @@ function populateFilters() {
   fillSelect("monthFilter",months.map(m=>[m,monthNames[m-1]]),"Todos");
   fillSelect("yearFilter",years.map(y=>[y,String(y)]),"Todos");
   fillSelect("weekFilter",weeks.map(w=>[w,w]),"Todas");
-  const keptA=fillSelect("trendYearA",years.map(y=>[y,String(y)]));
-  const keptB=fillSelect("trendYearB",years.map(y=>[y,String(y)]));
-  if(years.length){
-    if(!keptA||!$("trendYearA").dataset.init){ $("trendYearA").value=String(years[Math.max(0,years.length-2)]); $("trendYearA").dataset.init="1"; }
-    if(!keptB||!$("trendYearB").dataset.init){ $("trendYearB").value=String(years[years.length-1]); $("trendYearB").dataset.init="1"; }
-  }
-  if(state.rows.length&&!months.length){ console.warn("Nenhum mês identificado. Cabeçalhos recebidos:",Object.keys(state.rows[0]||{})); toast("Não foi possível identificar o mês nos registros. Verifique as colunas Data, Mês e Ano."); }
+  fillSelect("trendYearA",years.map(y=>[y,String(y)]));
+  fillSelect("trendYearB",years.map(y=>[y,String(y)]));
+  if(years.length){ $("trendYearA").value=String(years[Math.max(0,years.length-2)]); $("trendYearB").value=String(years[years.length-1]); }
 }
 function applyFilters() {
   const m=$("monthFilter").value,y=$("yearFilter").value,w=$("weekFilter").value;
@@ -163,9 +128,6 @@ function renderOverviewCharts(rows) {
 
 function populateComparisonControls() {
   const years=availableYears(); if(!years.length)return;
-  const sig=state.mode+"|"+years.join(",");
-  if(state.cmpSig===sig) return;
-  state.cmpSig=sig;
   const latest=years[years.length-1], previous=years.length>1?years[years.length-2]:latest;
   renderPeriodControls("A",state.mode,previous); renderPeriodControls("B",state.mode,latest);
 }
@@ -237,7 +199,6 @@ function setMode(mode) {
   const years=availableYears();if(!years.length)return;
   const latest=years[years.length-1],previous=years.length>1?years[years.length-2]:latest;
   renderPeriodControls("A",mode,previous);renderPeriodControls("B",mode,latest);
-  state.cmpSig=mode+"|"+years.join(",");
   $("compareResults").innerHTML='<div class="compare-empty">Selecione os períodos e clique em <strong>Comparar períodos</strong>.</div>';
 }
 $("refreshBtn").addEventListener("click",loadData);

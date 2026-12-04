@@ -1,0 +1,22 @@
+# Visão Comercial — atualização v2.0
+
+## Arquivos
+- `index.html`: estrutura do painel.
+- `app.js`: conexão com Google Sheets, filtros, indicadores e comparativos.
+- `styles.css`: layout responsivo e identidade visual.
+
+## Publicação no GitHub Pages
+1. Faça backup dos arquivos atuais do repositório.
+2. Substitua o arquivo HTML atual por `index.html` (ou renomeie-o para `index.html`).
+3. Substitua `app.js` e `styles.css` pelos arquivos deste pacote.
+4. Mantenha `Code.gs` e a implantação atual do Apps Script, pois a API existente já entrega os registros em JSON.
+5. Aguarde a atualização do GitHub Pages e teste a conexão.
+
+## Importante sobre os dados
+O comparativo depende de cada registro ter dia, mês e ano. O código reconhece:
+- Colunas separadas `Dia`, `Mês`/`Mes`, `Ano`; ou
+- Uma coluna `Data` nos formatos `dd/mm/aaaa` ou `aaaa-mm-dd`.
+
+Os campos numéricos são identificados pelos nomes já usados no projeto, como `Realizado`, `Cota Prevista Diária`, `Venda Maxcard` e `Cota Maxcard`. Se sua planilha usar outros cabeçalhos, ajuste os aliases em `app.js`.
+
+A cota mensal/anual é calculada pela soma das cotas diárias registradas na planilha. Portanto, confirme que existe uma linha por dia e que as cotas não estão repetidas em linhas de detalhe. O comparativo anual compara os totais disponíveis em cada ano; se o ano atual estiver incompleto, ele representa o acumulado registrado até o momento, não uma projeção de fechamento.

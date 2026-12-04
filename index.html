@@ -12,30 +12,6 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
-  <style>
-    .hidden { display: none !important; }
-    .date-range-inputs { display: flex; align-items: center; gap: 0.4rem; }
-    .date-range-inputs input[type="date"] {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(137, 149, 166, 0.25);
-      color: inherit;
-      padding: 0.42rem 0.55rem;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.85rem;
-    }
-    .kpi-delta {
-      display: inline-flex;
-      align-items: center;
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-right: 6px;
-    }
-    .kpi-delta.positive { background: rgba(22, 164, 119, 0.15); color: #16a477; }
-    .kpi-delta.negative { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -53,7 +29,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="connection-indicator"><i id="connectionDot"></i><span id="connectionText">Aguardando conexão</span></div>
-        <small>Dashboard comercial · v1.2</small>
+        <small>Dashboard comercial · v1.0</small>
       </div>
     </aside>
 
@@ -72,87 +48,27 @@
 
       <section class="toolbar">
         <div class="filter-group">
-          <label for="compareMode">Comparação</label>
-          <select id="compareMode">
-            <option value="single">Período Único</option>
-            <option value="yoy">Mesmo Mês x Anos Diferentes</option>
-            <option value="mom">Mês x Mês</option>
-            <option value="custom">Intervalo de Datas (A x B)</option>
-          </select>
+          <label for="monthFilter">Mês</label><select id="monthFilter"><option value="all">Todos</option></select>
         </div>
-
-        <div class="filter-group" id="groupMonthA">
-          <label for="monthFilter" id="monthFilterLabel">Mês</label>
-          <select id="monthFilter"><option value="all">Todos</option></select>
+        <div class="filter-group">
+          <label for="yearFilter">Ano</label><select id="yearFilter"><option value="all">Todos</option></select>
         </div>
-
-        <div class="filter-group" id="groupYearA">
-          <label for="yearFilter" id="yearFilterLabel">Ano</label>
-          <select id="yearFilter"><option value="all">Todos</option></select>
+        <div class="filter-group">
+          <label for="weekFilter">Semana</label><select id="weekFilter"><option value="all">Todas</option></select>
         </div>
-
-        <div class="filter-group hidden" id="groupDateA">
-          <label>Período Base (A)</label>
-          <div class="date-range-inputs">
-            <input type="date" id="startDateA">
-            <span>até</span>
-            <input type="date" id="endDateA">
-          </div>
-        </div>
-
-        <div class="filter-group hidden" id="groupMonthB">
-          <label for="compareMonthFilter">Comparar com Mês</label>
-          <select id="compareMonthFilter"><option value="all">Mês Anterior (Auto)</option></select>
-        </div>
-
-        <div class="filter-group hidden" id="groupYearB">
-          <label for="compareYearFilter">Comparar com Ano</label>
-          <select id="compareYearFilter"><option value="all">Ano Anterior (Auto)</option></select>
-        </div>
-
-        <div class="filter-group hidden" id="groupDateB">
-          <label>Comparar com (B)</label>
-          <div class="date-range-inputs">
-            <input type="date" id="startDateB">
-            <span>até</span>
-            <input type="date" id="endDateB">
-          </div>
-        </div>
-
-        <div class="filter-group" id="groupWeek">
-          <label for="weekFilter">Semana</label>
-          <select id="weekFilter"><option value="all">Todas</option></select>
-        </div>
-
-        <div class="filter-note" id="compareSummaryNote">Os filtros atualizam todos os indicadores e gráficos.</div>
+        <div class="filter-note">Os filtros atualizam todos os indicadores e gráficos.</div>
       </section>
 
       <section class="kpi-grid">
-        <article class="kpi-card">
-          <div class="kpi-top"><span>VENDAS REALIZADAS</span><b class="kpi-icon blue">R$</b></div>
-          <strong class="kpi-value" id="kpiSales">—</strong>
-          <div class="kpi-foot"><span class="kpi-delta hidden" id="deltaSales"></span>Total realizado no período</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-top"><span>COTA PREVISTA</span><b class="kpi-icon violet">◎</b></div>
-          <strong class="kpi-value" id="kpiQuota">—</strong>
-          <div class="kpi-foot"><span class="kpi-delta hidden" id="deltaQuota"></span>Previsão de vendas no período</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-top"><span>ATINGIMENTO</span><b class="kpi-icon green">%</b></div>
-          <strong class="kpi-value" id="kpiAchievement">—</strong>
-          <div class="kpi-foot"><span class="kpi-delta hidden" id="deltaAchievement"></span><span id="achievementNote">Realizado sobre a cota prevista</span></div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-top"><span>VENDAS MAXCARD</span><b class="kpi-icon orange">M</b></div>
-          <strong class="kpi-value" id="kpiMaxcard">—</strong>
-          <div class="kpi-foot"><span class="kpi-delta hidden" id="deltaMaxcard"></span>Volume MAXCARD no período</div>
-        </article>
+        <article class="kpi-card"><div class="kpi-top"><span>VENDAS REALIZADAS</span><b class="kpi-icon blue">R$</b></div><strong class="kpi-value" id="kpiSales">—</strong><div class="kpi-foot">Total realizado no período</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>COTA PREVISTA</span><b class="kpi-icon violet">◎</b></div><strong class="kpi-value" id="kpiQuota">—</strong><div class="kpi-foot">Previsão de vendas no período</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>ATINGIMENTO</span><b class="kpi-icon green">%</b></div><strong class="kpi-value" id="kpiAchievement">—</strong><div class="kpi-foot" id="achievementNote">Realizado sobre a cota prevista</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>VENDAS MAXCARD</span><b class="kpi-icon orange">M</b></div><strong class="kpi-value" id="kpiMaxcard">—</strong><div class="kpi-foot">Volume MAXCARD no período</div></article>
       </section>
 
       <section class="content-grid" id="sales">
         <article class="panel chart-panel">
-          <div class="panel-heading"><div><h2 id="salesChartTitle">Realizado x cota prevista</h2><p id="salesChartSubtitle">Comparativo diário de desempenho</p></div><span class="panel-tag">VENDAS</span></div>
+          <div class="panel-heading"><div><h2>Realizado x cota prevista</h2><p>Comparativo diário de desempenho</p></div><span class="panel-tag">VENDAS</span></div>
           <div class="chart-wrap"><canvas id="salesChart"></canvas></div>
         </article>
         <article class="panel">

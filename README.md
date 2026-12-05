@@ -5,7 +5,7 @@ Dashboard estático para GitHub Pages, com dados lidos de uma planilha Google Sh
 ## Estrutura
 - `index.html`: estrutura da aplicação.
 - `styles.css`: identidade visual híbrida (menu escuro, conteúdo claro).
-- `app.js`: filtros, KPIs, gráficos e atualização automática a cada 10 segundos.
+- `app.js`: filtros, KPIs, gráficos e atualização automática a cada 60 segundos.
 - `Code.gs`: API de leitura do Google Sheets.
 
 ## 1. Publicar a API do Google Sheets
@@ -35,7 +35,7 @@ Dashboard estático para GitHub Pages, com dados lidos de uma planilha Google Sh
 6. Aguarde a publicação. O endereço será semelhante a `https://SEU-USUARIO.github.io/dashboard-comercial/`.
 
 ## Observações técnicas
-- A atualização automática consulta a API a cada 10 segundos, sem recarregar a página.
+- A atualização automática consulta a API a cada 60 segundos, sem recarregar a página.
 - O intervalo pode ser alterado em `CONFIG.REFRESH_MS` no `app.js` (valor em milissegundos).
 - Os gráficos usam Chart.js via CDN.
 - A planilha deve ter os títulos das colunas na primeira linha.

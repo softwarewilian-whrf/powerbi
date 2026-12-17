@@ -1,22 +1,35 @@
-# Visão Comercial — atualização v2.0
+MAX SHOP — CENTRAL DE INTELIGÊNCIA COMERCIAL v3.0
 
-## Arquivos
-- `index.html`: estrutura do painel.
-- `app.js`: conexão com Google Sheets, filtros, indicadores e comparativos.
-- `styles.css`: layout responsivo e identidade visual.
+ARQUIVOS DO PAINEL
+- index.html: estrutura da interface.
+- styles.css: identidade visual e layout responsivo.
+- app.js: indicadores, filtros, gráficos, comparativos e atualização automática.
+- Code.gs: API do Google Apps Script para consultar a planilha por data.
 
-## Publicação no GitHub Pages
-1. Faça backup dos arquivos atuais do repositório.
-2. Substitua o arquivo HTML atual por `index.html` (ou renomeie-o para `index.html`).
-3. Substitua `app.js` e `styles.css` pelos arquivos deste pacote.
-4. Mantenha `Code.gs` e a implantação atual do Apps Script, pois a API existente já entrega os registros em JSON.
-5. Aguarde a atualização do GitHub Pages e teste a conexão.
+INSTALAÇÃO
+1. Faça uma cópia de segurança dos arquivos e da implantação atual.
+2. Publique o conteúdo de Code.gs no projeto Apps Script associado à planilha.
+3. Confirme SPREADSHEET_ID e SHEET_NAME no início do Code.gs.
+4. Implante como Aplicativo da Web, executando como proprietário. Configure o acesso conforme a política de segurança da MAX SHOP.
+5. Atualize a implantação existente para uma NOVA VERSÃO e mantenha a URL /exec já configurada em app.js. Se o Google gerar outra URL, substitua CONFIG.API_URL.
+6. Hospede index.html, app.js e styles.css juntos no mesmo diretório/servidor.
+7. Abra o painel e confira a conexão, a data de referência e os valores contra a planilha.
 
-## Importante sobre os dados
-O comparativo depende de cada registro ter dia, mês e ano. O código reconhece:
-- Colunas separadas `Dia`, `Mês`/`Mes`, `Ano`; ou
-- Uma coluna `Data` nos formatos `dd/mm/aaaa` ou `aaaa-mm-dd`.
+COMPORTAMENTO DE DADOS
+- A abertura consulta o índice de datas (sem enviar o histórico de vendas ao navegador) e carrega os registros somente da data atual, conforme o fuso horário da planilha.
+- O índice de datas é atualizado a cada 10 minutos; os valores do dia são atualizados a cada 60 segundos.
+- Comparativos e gráficos anuais consultam os intervalos escolhidos sob demanda.
+- A API ainda precisa ler a faixa de dados da planilha no servidor para filtrar por data. A redução principal nesta versão é do volume transferido ao navegador e do trabalho inicial do painel.
 
-Os campos numéricos são identificados pelos nomes já usados no projeto, como `Realizado`, `Cota Prevista Diária`, `Venda Maxcard` e `Cota Maxcard`. Se sua planilha usar outros cabeçalhos, ajuste os aliases em `app.js`.
+INDICADORES
+- Faturamento realizado: soma de Realizado.
+- Cota prevista: soma da coluna de cota diária reconhecida.
+- Diferença: realizado menos cota.
+- Atingimento: realizado / cota * 100.
+- Venda MAXCARD: soma da coluna Venda Maxcard/MAXCARD.
+- Participação MAXCARD: venda MAXCARD / faturamento realizado * 100.
 
-A cota mensal/anual é calculada pela soma das cotas diárias registradas na planilha. Portanto, confirme que existe uma linha por dia e que as cotas não estão repetidas em linhas de detalhe. O comparativo anual compara os totais disponíveis em cada ano; se o ano atual estiver incompleto, ele representa o acumulado registrado até o momento, não uma projeção de fechamento.
+OBSERVAÇÕES IMPORTANTES
+- O cálculo pressupõe que cada linha da planilha representa um registro diário comparável. Se houver várias linhas de detalhes da mesma venda ou se a cota diária estiver repetida em várias linhas do mesmo dia, a soma poderá duplicar valores. Confirme a granularidade da aba antes de usar os totais como fechamento oficial.
+- O painel não consegue validar dados reais da planilha nem concluir a publicação do Apps Script sem acesso ao ambiente Google da empresa.
+- Chart.js e fontes são carregados por CDN; o painel precisa de conexão com a internet para exibir os gráficos e fontes externas.

@@ -83,7 +83,10 @@ async function loadToday(showToast=false){
       state.metaLoadedAt=Date.now();populateYearPickers();
     } else { state.todayDate=state.todayDate||todayKey(); }
     const day=await api({start:state.todayDate,end:state.todayDate});
-    state.today=day.rows||[];replaceRowsInRange(state.todayDate,state.todayDate,state.today);renderToday();
+    // Defesa no cliente: só registros cuja data normalizada seja exatamente hoje entram nos KPIs.
+    // Isso evita somar o ano inteiro caso uma implantação antiga da API ignore start/end.
+    state.today=(day.rows||[]).filter(row=>record(row).date===state.todayDate);
+    replaceRowsInRange(state.todayDate,state.todayDate,state.today);renderToday();
     if(state.compared)await renderComparison();
     $("lastUpdated").textContent=new Date().toLocaleTimeString("pt-BR");setConnection(true,"Google Sheets conectado");
     if(showToast)toast("Indicadores atualizados.");
@@ -126,6 +129,14 @@ function buildPeriodControls(){
 function shiftYear(date,delta){const [y,m,d]=date.split("-").map(Number);const day=Math.min(d,new Date(y+delta,m,0).getDate());return `${y+delta}-${pad(m)}-${pad(day)}`;}
 function periodRange(side){const mode=state.mode;if(mode==="date"){const d=$("period"+side+"Date").value;return [d,d];}if(mode==="month"){const y=+$("period"+side+"Year").value,m=+$("period"+side+"Month").value;return [`${y}-${pad(m)}-01`,`${y}-${pad(m)}-${pad(new Date(y,m,0).getDate())}`];}if(mode==="year"){const y=+$("period"+side+"Year").value;return [`${y}-01-01`,`${y}-12-31`];}return [$("period"+side+"Start").value,$("period"+side+"End").value];}
 function periodLabel(side){const [s,e]=periodRange(side);if(state.mode==="date")return s.split("-").reverse().join("/");if(state.mode==="month")return `${monthNames[+s.slice(5,7)-1]}/${s.slice(0,4)}`;if(state.mode==="year")return s.slice(0,4);return `${s.split("-").reverse().join("/")} a ${e.split("-").reverse().join("/")}`;}
+function periodMonthCaption(side){
+  const [s,e]=periodRange(side);
+  const monthText=d=>`${monthNames[+d.slice(5,7)-1].toUpperCase()}/${d.slice(0,4)}`;
+  if(state.mode==="date")return monthText(s);
+  if(state.mode==="month")return "MÊS COMPLETO ANALISADO";
+  if(state.mode==="year")return "ANO COMPLETO ANALISADO";
+  return monthText(s)===monthText(e)?monthText(s):`${monthText(s)} ATÉ ${monthText(e)}`;
+}
 function delta(a,b){const d=b-a;return {d,change:a===0?(b===0?0:null):d/Math.abs(a)*100};}
 function metric(label,a,b,formatter,isPercent=false){const x=delta(a,b),cls=x.d>0?"positive-text":x.d<0?"negative-text":"";const changeText=isPercent?`${x.d>0?"+":""}${numberFmt.format(x.d)} p.p.`:`${money(x.d)} · ${x.change===null?"sem base":pct(x.change)}`;return `<div class="compare-metric"><span>${label}</span><div class="metric-values"><strong>${formatter(a)}</strong><b>${formatter(b)}</b></div><small class="${cls}">${changeText} · ${x.d>0?"alta":x.d<0?"queda":"sem variação"}</small></div>`;}
 async function renderComparison(){
@@ -133,7 +144,7 @@ async function renderComparison(){
   const host=$("compareResults");host.innerHTML='<div class="compare-empty">Consultando os períodos selecionados…</div>';
   try{
     const [rowsA,rowsB]=await Promise.all([ensureRange(a0,a1),ensureRange(b0,b1)]);const a=aggregate(rowsA),b=aggregate(rowsB);state.compared=true;
-    host.innerHTML=`<div class="compare-summary"><div><span>PERÍODO A</span><strong>${escapeHtml(periodLabel("A"))}</strong><small>${a.count} registro(s)</small></div><div class="summary-vs">VS</div><div><span>PERÍODO B</span><strong>${escapeHtml(periodLabel("B"))}</strong><small>${b.count} registro(s)</small></div></div>${(!a.count||!b.count)?'<p class="data-warning">Um ou ambos os períodos não possuem registros. Confira a disponibilidade dos dados na planilha.</p>':''}<div class="compare-metrics">${metric("Faturamento realizado",a.sales,b.sales,money)}${metric("Cota prevista",a.quota,b.quota,money)}${metric("Diferença realizado − cota",a.diff,b.diff,money)}${metric("Atingimento da cota",a.achievement,b.achievement,pct,true)}${metric("Venda MAXCARD",a.max,b.max,money)}${metric("Participação MAXCARD",a.maxShare,b.maxShare,pct,true)}</div><div class="compare-chart-wrap"><canvas id="compareChart"></canvas></div>`;
+    host.innerHTML=`<div class="compare-summary"><div><span>PERÍODO A</span><strong>${escapeHtml(periodLabel("A"))}</strong><small class="period-month-caption">${escapeHtml(periodMonthCaption("A"))}</small><small>${a.count} registro(s)</small></div><div class="summary-vs">VS</div><div><span>PERÍODO B</span><strong>${escapeHtml(periodLabel("B"))}</strong><small class="period-month-caption">${escapeHtml(periodMonthCaption("B"))}</small><small>${b.count} registro(s)</small></div></div>${(!a.count||!b.count)?'<p class="data-warning">Um ou ambos os períodos não possuem registros. Confira a disponibilidade dos dados na planilha.</p>':''}<div class="compare-metrics">${metric("Faturamento realizado",a.sales,b.sales,money)}${metric("Cota prevista",a.quota,b.quota,money)}${metric("Diferença realizado − cota",a.diff,b.diff,money)}${metric("Atingimento da cota",a.achievement,b.achievement,pct,true)}${metric("Venda MAXCARD",a.max,b.max,money)}${metric("Participação MAXCARD",a.maxShare,b.maxShare,pct,true)}</div><div class="compare-chart-wrap"><canvas id="compareChart"></canvas></div>`;
     chart("compareChart","bar",{labels:["Faturamento","Cota","Diferença","MAXCARD"],datasets:[{label:periodLabel("A"),data:[a.sales,a.quota,a.diff,a.max],backgroundColor:"#a9c1f2",borderRadius:5},{label:periodLabel("B"),data:[b.sales,b.quota,b.diff,b.max],backgroundColor:"#3978ed",borderRadius:5}]});
   }catch(e){host.innerHTML=`<p class="data-warning">${escapeHtml(e.message)}</p>`;console.error(e);}
 }

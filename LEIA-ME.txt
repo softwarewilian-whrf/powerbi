@@ -1,4 +1,4 @@
-MAX SHOP — CENTRAL DE INTELIGÊNCIA COMERCIAL v3.0
+MAX SHOP — CENTRAL DE INTELIGÊNCIA COMERCIAL v3.1
 
 ARQUIVOS DO PAINEL
 - index.html: estrutura da interface.
@@ -13,12 +13,15 @@ INSTALAÇÃO
 4. Implante como Aplicativo da Web, executando como proprietário. Configure o acesso conforme a política de segurança da MAX SHOP.
 5. Atualize a implantação existente para uma NOVA VERSÃO e mantenha a URL /exec já configurada em app.js. Se o Google gerar outra URL, substitua CONFIG.API_URL.
 6. Hospede index.html, app.js e styles.css juntos no mesmo diretório/servidor.
-7. Abra o painel e confira a conexão, a data de referência e os valores contra a planilha.
+7. Substitua também app.js e styles.css pelos arquivos desta versão.
+8. Abra o painel e confira a conexão, a data de referência e os valores contra a planilha.
 
 COMPORTAMENTO DE DADOS
 - A abertura consulta o índice de datas (sem enviar o histórico de vendas ao navegador) e carrega os registros somente da data atual, conforme o fuso horário da planilha.
 - O índice de datas é atualizado a cada 10 minutos; os valores do dia são atualizados a cada 60 segundos.
 - Comparativos e gráficos anuais consultam os intervalos escolhidos sob demanda.
+- Proteção adicional no navegador: o painel diário só soma linhas cuja data normalizada seja exatamente a data de hoje. Isso impede que uma resposta ampla da API some o ano inteiro no faturamento diário.
+- Nos comparativos, cada lado exibe o período selecionado e o mês/ano correspondente (inclusive em comparações dia x dia).
 - A API ainda precisa ler a faixa de dados da planilha no servidor para filtrar por data. A redução principal nesta versão é do volume transferido ao navegador e do trabalho inicial do painel.
 
 INDICADORES
